@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.db
+*.sqlite3
+.env
+
+# Frontend
+node_modules/
+dist/
+.vite/
+
+# ML artifacts: never commit private or large trained artifacts by accident
+backend/ml_artifacts/*.joblib
+backend/ml_artifacts/*.pkl
+backend/ml_artifacts/*.pickle
+backend/ml_artifacts/*.onnx
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Large local training datasets
+/data/raw/PS_20174392719_1491204439457_log.csv
+/data/processed/training_sample_cache.csv
+/paysim1.zip

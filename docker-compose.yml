@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////app/data/fraudshield.db
+      CORS_ORIGINS: http://localhost:5173
+    volumes:
+      - fraudshield_data:/app/data
+      - ./backend/ml_artifacts:/app/ml_artifacts:ro
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  fraudshield_data:

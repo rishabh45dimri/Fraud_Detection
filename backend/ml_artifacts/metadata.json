@@ -1,0 +1,47 @@
+{
+  "model_name": "FraudShield RandomForest",
+  "model_version": "1.0.0",
+  "model_type": "RandomForestClassifier",
+  "training_date": "2026-12-01T20:17:49.481823+00:00",
+  "training_config": {
+    "dataset": "PaySim",
+    "feature_configuration": "B_recommended",
+    "n_features": 3,
+    "split": "chronological by step (70/15/15)",
+    "class_weighting": "balanced",
+    "random_seed": 42,
+    "sampling": "Memory-constrained training: all 8213 fraud rows kept, 499189 non-fraud rows kept via seeded Bernoulli subsample (target 500000); metrics are computed on this sampled test window."
+  },
+  "feature_schema": {
+    "features": [
+      {
+        "name": "amount",
+        "type": "number",
+        "required": true,
+        "minimum": 0,
+        "description": "Transaction amount"
+      },
+      {
+        "name": "type",
+        "type": "category",
+        "required": true,
+        "allowed_values": [
+          "CASH_IN",
+          "CASH_OUT",
+          "DEBIT",
+          "PAYMENT",
+          "TRANSFER"
+        ],
+        "description": "Transaction type"
+      },
+      {
+        "name": "oldbalanceOrg",
+        "type": "number",
+        "required": true,
+        "minimum": 0,
+        "description": "Sender balance before the transaction"
+      }
+    ]
+  },
+  "threshold": 0.41000000000000003
+}

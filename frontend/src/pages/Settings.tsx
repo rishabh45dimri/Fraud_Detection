@@ -1,0 +1,20 @@
+import { useQuery } from '@tanstack/react-query'
+import { useAppMode } from '../context/AppModeContext'
+import { modelService } from '../services/modelService'
+import { api } from '../services/api'
+import { StatusBadge } from '../components/common/StatusBadge'
+import { LoadingState } from '../components/common/StatePanel'
+import { BookOpen, Database, Server, ShieldCheck, SlidersHorizontal } from 'lucide-react'
+
+export default function Settings() {
+  const { demoMode } = useAppMode()
+  const model = useQuery({ queryKey: ['model-status'], queryFn: modelService.status, retry: 0 })
+  const health = useQuery({ queryKey: ['health'], queryFn: async () => (await api.get('/health')).data, retry: 0, refetchInterval: 30000 })
+  const config = useQuery({ queryKey: ['safe-config'], queryFn: async () => (await api.get('/config')).data, retry: 0 })
+  return <div className="page-stack"><section className="welcome-row"><div><div className="eyebrow">SYSTEM CONFIGURATION</div><h2>Settings</h2><p>Inspect service health, prediction mode and model integration.</p></div><StatusBadge kind={demoMode ? 'demo' : 'neutral'}>{demoMode ? 'DEMO VIEW ACTIVE' : 'REAL DATA VIEW'}</StatusBadge></section>
+    {model.isLoading || health.isLoading ? <LoadingState /> : <div className="settings-grid"><SettingCard icon={Server} title="Backend API" value={health.data?.status === 'ok' ? 'Connected' : 'Unavailable'} badge={health.data?.status === 'ok' ? 'success' : 'danger'} detail={`API version ${health.data?.api_version || '—'} · Database ${health.data?.database || 'unknown'}`} /><SettingCard icon={ShieldCheck} title="Machine learning model" value={model.data?.available ? 'Loaded' : 'Not configured'} badge={model.data?.available ? 'success' : 'warning'} detail={model.data?.status_message || 'Unable to read model status.'} /><SettingCard icon={Database} title="Storage" value="SQLite" badge="neutral" detail="Local persistent database. PostgreSQL can be configured later using DATABASE_URL." /><SettingCard icon={SlidersHorizontal} title="Prediction threshold" value="Configurable" badge="neutral" detail="Change the threshold and business cost matrix from the Cost Optimizer page." /></div>}
+    <div className="panel integration-panel"><div className="panel-heading"><div><h3>Model integration</h3><p>Place your own trained artifacts in the reserved folder</p></div><BookOpen size={19} className="muted-icon" /></div><div className="artifact-path">backend / ml_artifacts /</div><ul className="artifact-list"><li><code>fraud_model.joblib</code><span>Trained estimator or pipeline (must support predict_proba)</span></li><li><code>preprocessor.joblib</code><span>Optional saved preprocessing transformer</span></li><li><code>metadata.json</code><span>Model name, version and ordered feature schema</span></li><li><code>evaluation_metrics.json</code><span>Optional genuine evaluation metrics</span></li></ul><div className="inline-info">No model file is included. The backend will not start producing predictions until required artifacts load successfully.</div><a className="text-link" href="/docs/model_integration_guide.md" target="_blank" rel="noreferrer">Open beginner integration guide <BookOpen size={14} /></a></div>
+    <div className="panel"><h3>Application safeguards</h3><div className="safeguard-grid"><span>✓ No real payment processing</span><span>✓ No card number or CVV storage</span><span>✓ No random model predictions</span><span>✓ Demo records kept separate</span><span>✓ Backend paths and secrets not returned</span><span>✓ Model missing state does not crash API</span></div></div>
+  </div>
+}
+function SettingCard({ icon: Icon, title, value, badge, detail }: { icon: typeof Server; title: string; value: string; badge: 'success' | 'warning' | 'danger' | 'neutral'; detail: string }) { return <div className="panel setting-card"><div className="setting-card-head"><span className="panel-icon"><Icon size={17} /></span><StatusBadge kind={badge}>{value}</StatusBadge></div><h3>{title}</h3><p>{detail}</p></div> }
